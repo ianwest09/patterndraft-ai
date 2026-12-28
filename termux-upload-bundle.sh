@@ -32,10 +32,10 @@ file_size() { stat -c%s "$1" 2>/dev/null || stat -f%z "$1"; }
 
 drive_id_from() {
   local s="$1" id=""
-  local re_file=$'drive\\.google\\.com/file/d/([^/?&\"]+)'
+  local re_file=$'(drive|docs)\\.google\\.com/(file|document)/d/([^/?&\"]+)'
   local re_id=$'[?&]id=([^&\"]+)'
   if [[ "$s" =~ $re_file ]]; then
-    id="${BASH_REMATCH[1]}"
+    id="${BASH_REMATCH[3]}"
   elif [[ "$s" =~ $re_id ]]; then
     id="${BASH_REMATCH[1]}"
   elif [[ "$s" =~ ^[A-Za-z0-9_-]{20,}$ ]]; then
@@ -89,7 +89,7 @@ if [ "$reuse" -eq 0 ]; then
       ok=0
       if have gdown; then
         echo "Downloading with gdown..."
-        if gdown --id "$file_id" -O "$DOWNLOADED.tmp"; then ok=1; fi
+        if gdown "$file_id" -O "$DOWNLOADED.tmp"; then ok=1; fi
       fi
       if [ "$ok" -eq 0 ]; then
         echo "Downloading with curl..."
